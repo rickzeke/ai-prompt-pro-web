@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompt Pro - 职业提示词优化器</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --accent-primary: #58a6ff;
+            --accent-secondary: #238636;
+            --accent-tertiary: #f78166;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --border: #30363d;
+            --gradient-accent: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --glow: 0 0 20px rgba(88, 166, 255, 0.3);
+            --radius-lg: 12px;
+            --radius-md: 8px;
+            --radius-sm: 6px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', 'SF Pro Display', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(88, 166, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(118, 75, 162, 0.08) 0%, transparent 50%),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 50px,
+                    rgba(48, 54, 61, 0.1) 50px,
+                    rgba(48, 54, 61, 0.1) 51px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 50px,
+                    rgba(48, 54, 61, 0.1) 50px,
+                    rgba(48, 54, 61, 0.1) 51px
+                );
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 40px 0;
+            position: relative;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--gradient-accent);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: var(--glow);
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 15px;
+            margin-top: 8px;
+        }
+
+        /* Profession Selector */
+        .profession-section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: var(--accent-primary);
+            border-radius: 2px;
+        }
+
+        .profession-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .profession-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profession-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--gradient-accent);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .profession-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-primary);
+            box-shadow: var(--glow);
+        }
+
+        .profession-card.active {
+            border-color: var(--accent-primary);
+            background: linear-gradient(135deg, rgba(88, 166, 255, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            box-shadow: var(--glow);
+        }
+
+        .profession-card.active::after {
+            content: '✓';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: white;
+        }
+
+        .profession-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .profession-name {
+            font-weight: 600;
+            font-size: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .profession-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .char-count {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .char-count.warning {
+            color: var(--accent-tertiary);
+        }
+
+        .input-area {
+            width: 100%;
+            min-height: 200px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 15px;
+            resize: vertical;
+            transition: var(--transition);
+        }
+
+        .input-area:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+        }
+
+        .input-area::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .btn-optimize {
+            width: 100%;
+            margin-top: 16px;
+            padding: 14px 24px;
+            background: var(--gradient-accent);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-optimize:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-optimize:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-optimize.loading {
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Output Panel */
+        .output-area {
+            width: 100%;
+            min-height: 200px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-y: auto;
+        }
+
+        .output-placeholder {
+            color: var(--text-secondary);
+            font-style: italic;
+            font-family: inherit;
+        }
+
+        .output-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 10px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-action:hover {
+            border-color: var(--accent-primary);
+            background: rgba(88, 166, 255, 0.1);
+        }
+
+        .btn-action.success {
+            border-color: var(--accent-secondary);
+            background: rgba(35, 134, 54, 0.2);
+            color: var(--accent-secondary);
+        }
+
+        /* Template Library */
+        .template-section {
+            margin-bottom: 32px;
+        }
+
+        .template-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            padding: 12px 0;
+        }
+
+        .template-toggle {
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .template-toggle.collapsed {
+            transform: rotate(-90deg);
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 1024px) {
+            .template-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .template-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .template-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .template-card:hover {
+            border-color: var(--accent-tertiary);
+            transform: translateY(-2px);
+        }
+
+        .template-card-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .template-icon {
+            font-size: 20px;
+        }
+
+        .template-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .template-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .template-preview {
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-sm);
+            padding: 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .template-use {
+            margin-top: 12px;
+            width: 100%;
+            padding: 8px;
+            background: transparent;
+            border: 1px solid var(--accent-tertiary);
+            border-radius: var(--radius-sm);
+            color: var(--accent-tertiary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .template-use:hover {
+            background: var(--accent-tertiary);
+            color: white;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-secondary);
+            border: 1px solid var(--accent-secondary);
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            color: var(--accent-secondary);
+            font-size: 14px;
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .profession-card {
+            animation: fadeIn 0.4s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .profession-card:nth-child(1) { animation-delay: 0.05s; }
+        .profession-card:nth-child(2) { animation-delay: 0.1s; }
+        .profession-card:nth-child(3) { animation-delay: 0.15s; }
+        .profession-card:nth-child(4) { animation-delay: 0.2s; }
+        .profession-card:nth-child(5) { animation-delay: 0.25s; }
+        .profession-card:nth-child(6) { animation-delay: 0.3s; }
+
+        .template-card {
+            animation: fadeIn 0.4s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .template-card:nth-child(1) { animation-delay: 0.1s; }
+        .template-card:nth-child(2) { animation-delay: 0.15s; }
+        .template-card:nth-child(3) { animation-delay: 0.2s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <div class="logo-icon">⚡</div>
+                <h1>AI Prompt Pro</h1>
+            </div>
+            <p class="tagline">智能优化专业提示词 | 释放AI的生产力</p>
+        </header>
+
+        <!-- Profession Selector -->
+        <section class="profession-section">
+            <h2 class="section-title">选择您的职业</h2>
+            <div class="profession-grid" id="professionGrid">
+                <!-- Profession cards will be rendered by JS -->
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Input Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <span>📝</span>
+                        描述您的需求
+                    </h3>
+                    <span class="char-count" id="charCount">0 / 2000</span>
+                </div>
+                <textarea 
+                    class="input-area" 
+                    id="inputArea"
+                    placeholder="例如：帮我写一篇关于健康饮食的科普文章，适合中老年人阅读..."
+                    maxlength="2000"
+                ></textarea>
+                <button class="btn-optimize" id="optimizeBtn" disabled>
+                    <span>✨</span>
+                    <span>优化提示词</span>
+                </button>
+            </div>
+
+            <!-- Output Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <span>🎯</span>
+                        优化后的提示词
+                    </h3>
+                </div>
+                <div class="output-area" id="outputArea">
+                    <span class="output-placeholder">优化后的专业提示词将在这里显示...</span>
+                </div>
+                <div class="output-actions">
+                    <button class="btn-action" id="copyBtn" disabled>
+                        <span>📋</span>
+                        <span>复制</span>
+                    </button>
+                    <button class="btn-action" id="exportBtn" disabled>
+                        <span>💾</span>
+                        <span>导出</span>
+                    </button>
+                    <button class="btn-action" id="clearBtn">
+                        <span>🗑️</span>
+                        <span>清空</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Template Library -->
+        <section class="template-section">
+            <div class="template-header" id="templateHeader">
+                <h2 class="section-title">
+                    <span>📚</span>
+                    提示词模板库
+                </h2>
+                <span class="template-toggle" id="templateToggle">▼</span>
+            </div>
+            <div class="template-grid" id="templateGrid">
+                <!-- Templates will be rendered by JS -->
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>AI Prompt Pro v1.0 | 让AI更懂你的专业</p>
+        </footer>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ====== Data ======
+        const professions = [
+            { id: 'doctor', icon: '👨‍⚕️', name: '医生', desc: '医学术语、病历分析' },
+            { id: 'teacher', icon: '👩‍🏫', name: '教师', desc: '教案设计、作业批改' },
+            { id: 'ecommerce', icon: '🛒', name: '电商', desc: '商品文案、营销话术' },
+            { id: 'programmer', icon: '💻', name: '程序员', desc: '代码注释、技术文档' },
+            { id: 'finance', icon: '📊', name: '金融', desc: '投资分析、风险评估' },
+            { id: 'writer', icon: '✍️', name: '写作', desc: '文章创作、内容润色' }
+        ];
+
+        const templates = [
+            // Doctor templates
+            { profession: 'doctor', icon: '📋', name: '病历分析', desc: '分析患者症状并给出建议', preview: '请作为一名资深内科医生，分析以下病历...' },
+            { profession: 'doctor', icon: '💊', name: '用药咨询', desc: '药物相互作用与用药指导', preview: '作为专业药剂师，请分析以下药物组合的安全性...' },
+            { profession: 'doctor', icon: '🩺', name: '健康科普', desc: '医学知识通俗化解读', preview: '用通俗易懂的语言解释以下医学概念...' },
+            
+            // Teacher templates
+            { profession: 'teacher', icon: '📖', name: '教案设计', desc: '课程目标与教学流程', preview: '设计一节关于[知识点]的课程教案...' },
+            { profession: 'teacher', icon: '📝', name: '作业批改', desc: '作业评价与改进建议', preview: '作为[学科]老师，请批改以下作业...' },
+            { profession: 'teacher', icon: '🎓', name: '学习评估', desc: '学生能力评估与建议', preview: '分析以下学生成绩数据，提供学习建议...' },
+            
+            // E-commerce templates
+            { profession: 'ecommerce', icon: '🛍️', name: '商品文案', desc: '产品卖点挖掘与表达', preview: '为以下产品撰写吸引人的销售文案...' },
+            { profession: 'ecommerce', icon: '📢', name: '营销活动', desc: '活动策划与推广话术', preview: '策划一个[节日/主题]营销活动方案...' },
+            { profession: 'ecommerce', icon: '⭐', name: '评价回复', desc: '客户评价回应模板', preview: '针对以下客户[好评/差评]，给出专业回复...' },
+            
+            // Programmer templates
+            { profession: 'programmer', icon: '🔧', name: 'Bug修复', desc: '问题分析与解决方案', preview: '分析以下代码错误并提供修复方案...' },
+            { profession: 'programmer', icon: '📚', name: '代码注释', desc: '注释生成与文档编写', preview: '为以下代码添加详细的中文注释...' },
+            { profession: 'programmer', icon: '🏗️', name: '架构设计', desc: '系统架构与方案规划', preview: '设计一个[系统名]的系统架构方案...' },
+            
+            // Finance templates
+            { profession: 'finance', icon: '📈', name: '投资分析', desc: '投资标的分析与建议', preview: '分析以下投资标的的风险与收益...' },
+            { profession: 'finance', icon: '⚠️', name: '风险评估', desc: '风险识别与管控建议', preview: '评估以下投资项目的潜在风险...' },
+            { profession: 'finance', icon: '📑', name: '报告撰写', desc: '金融报告结构化输出', preview: '撰写一份关于[主题]的金融分析报告...' },
+            
+            // Writer templates
+            { profession: 'writer', icon: '📰', name: '文章创作', desc: '主题构思与内容框架', preview: '创作一篇关于[主题]的[类型]文章...' },
+            { profession: 'writer', icon: '✏️', name: '内容润色', desc: '文章修改与优化建议', preview: '润色以下文章，提升可读性和说服力...' },
+            { profession: 'writer', icon: '💡', name: '灵感激发', desc: '创意构思与头脑风暴', preview: '针对[主题]提供多个创意写作方向...' }
+        ];
+
+        // Prompt optimization templates by profession
+        const optimizationTemplates = {
+            doctor: {
+                role: '资深医学专家',
+                context: '具有多年临床经验，擅长用通俗语言解释医学问题',
+                outputFormat: '结构化输出，包含：1.症状分析 2.可能诊断 3.建议措施 4.注意事项'
+            },
+            teacher: {
+                role: '优秀教育工作者',
+                context: '精通教学设计，善于因材施教',
+                outputFormat: '分层输出，包含：教学目标、教学重点、教学难点、教学过程、作业设计'
+            },
+            ecommerce: {
+                role: '资深电商运营专家',
+                context: '精通商品文案写作和营销策略',
+                outputFormat: '多版本输出，包含：标题、副标题、卖点描述、行动号召语'
+            },
+            programmer: {
+                role: '资深软件工程师',
+                context: '精通多种编程语言和架构设计',
+                outputFormat: '代码优先，包含：问题分析、解决方案、代码示例、注意事项'
+            },
+            finance: {
+                role: '资深金融分析师',
+                context: '具有CFA资格，擅长投资分析和风险管理',
+                outputFormat: '数据驱动，包含：市场分析、风险评估、投资建议、免责声明'
+            },
+            writer: {
+                role: '专业内容创作者',
+                context: '擅长多种文体，文字功底深厚',
+                outputFormat: '成品级输出，包含：标题、开篇、正文、结尾'
+            }
+        };
+
+        // ====== DOM Elements ======
+        const professionGrid = document.getElementById('professionGrid');
+        const templateGrid = document.getElementById('templateGrid');
+        const inputArea = document.getElementById('inputArea');
+        const outputArea = document.getElementById('outputArea');
+        const charCount = document.getElementById('charCount');
+        const optimizeBtn = document.getElementById('optimizeBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const templateHeader = document.getElementById('templateHeader');
+        const templateToggle = document.getElementById('templateToggle');
+        const toast = document.getElementById('toast');
+
+        // ====== State ======
+        let currentProfession = '';
+        let saveTimeout = null;
+
+        // ====== Initialize ======
+        function init() {
+            renderProfessions();
+            renderTemplates();
+            loadFromStorage();
+            setupEventListeners();
+        }
+
+        // ====== Render Functions ======
+        function renderProfessions() {
+            professionGrid.innerHTML = professions.map(p => `
+                <div class="profession-card" data-id="${p.id}">
+                    <div class="profession-icon">${p.icon}</div>
+                    <div class="profession-name">${p.name}</div>
+                    <div class="profession-desc">${p.desc}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderTemplates() {
+            const activeTemplates = currentProfession 
+                ? templates.filter(t => t.profession === currentProfession)
+                : templates.slice(0, 6);
+            
+            templateGrid.innerHTML = activeTemplates.map(t => `
+                <div class="template-card" data-preview="${t.preview}">
+                    <div class="template-card-header">
+                        <span class="template-icon">${t.icon}</span>
+                        <span class="template-name">${t.name}</span>
+                    </div>
+                    <div class="template-desc">${t.desc}</div>
+                    <div class="template-preview">${t.preview}</div>
+                    <button class="template-use">使用模板</button>
+                </div>
+            `).join('');
+        }
+
+        // ====== Event Listeners ======
+        function setupEventListeners() {
+            // Profession selection
+            professionGrid.addEventListener('click', (e) => {
+                const card = e.target.closest('.profession-card');
+                if (card) {
+                    selectProfession(card.dataset.id);
+                }
+            });
+
+            // Input handling
+            inputArea.addEventListener('input', handleInput);
+            
+            // Optimize button
+            optimizeBtn.addEventListener('click', optimizePrompt);
+            
+            // Copy button
+            copyBtn.addEventListener('click', copyToClipboard);
+            
+            // Export button
+            exportBtn.addEventListener('click', exportToFile);
+            
+            // Clear button
+            clearBtn.addEventListener('click', clearOutput);
+            
+            // Template toggle
+            templateHeader.addEventListener('click', toggleTemplates);
+            
+            // Template usage
+            templateGrid.addEventListener('click', (e) => {
+                if (e.target.classList.contains('template-use')) {
+                    const card = e.target.closest('.template-card');
+                    useTemplate(card.dataset.preview);
+                }
+            });
+
+            // Auto-save draft
+            inputArea.addEventListener('input', () => {
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(saveToStorage, 3000);
+            });
+        }
+
+        // ====== Functions ======
+        function selectProfession(id) {
+            currentProfession = id;
+            
+            // Update UI
+            document.querySelectorAll('.profession-card').forEach(card => {
+                card.classList.toggle('active', card.dataset.id === id);
+            });
+            
+            // Save to storage
+            localStorage.setItem('promptpro_profession', id);
+            
+            // Re-render templates for this profession
+            renderTemplates();
+            
+            // Show toast
+            const profession = professions.find(p => p.id === id);
+            showToast(`已选择: ${profession.icon} ${profession.name}`);
+        }
+
+        function handleInput() {
+            const length = inputArea.value.length;
+            charCount.textContent = `${length} / 2000`;
+            charCount.classList.toggle('warning', length > 1800);
+            optimizeBtn.disabled = !inputArea.value.trim() || !currentProfession;
+            
+            // Save draft
+            localStorage.setItem('promptpro_input', inputArea.value);
+        }
+
+        async function optimizePrompt() {
+            if (!inputArea.value.trim() || !currentProfession) return;
+            
+            const originalText = inputArea.value.trim();
+            const template = optimizationTemplates[currentProfession];
+            
+            // Show loading
+            optimizeBtn.classList.add('loading');
+            optimizeBtn.innerHTML = '<div class="spinner"></div><span>优化中...</span>';
+            
+            // Simulate API delay
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            // Generate optimized prompt
+            const optimizedPrompt = generateOptimizedPrompt(originalText, template);
+            
+            // Display result
+            outputArea.innerHTML = `<code>${escapeHtml(optimizedPrompt)}</code>`;
+            
+            // Enable action buttons
+            copyBtn.disabled = false;
+            exportBtn.disabled = false;
+            
+            // Reset button
+            optimizeBtn.classList.remove('loading');
+            optimizeBtn.innerHTML = '<span>✨</span><span>优化提示词</span>';
+            
+            // Save output
+            localStorage.setItem('promptpro_output', optimizedPrompt);
+        }
+
+        function generateOptimizedPrompt(original, template) {
+            return `【角色定义】
+你是一位${template.role}，${template.context}。
+
+【任务目标】
+${original}
+
+【输出格式】
+${template.outputFormat}
+
+【约束条件】
+1. 专业术语需适当解释，确保易懂
+2. 给出具体可执行的建议
+3. 如涉及重要决策，请提供多角度分析
+4. 最后添加适用场景说明
+
+【示例参考】
+根据上述要求，请生成高质量的回复。`;
+        }
+
+        async function copyToClipboard() {
+            const text = outputArea.querySelector('code')?.textContent;
+            if (!text) return;
+            
+            try {
+                await navigator.clipboard.writeText(text);
+                copyBtn.classList.add('success');
+                copyBtn.innerHTML = '<span>✓</span><span>已复制!</span>';
+                showToast('已复制到剪贴板');
+                
+                setTimeout(() => {
+                    copyBtn.classList.remove('success');
+                    copyBtn.innerHTML = '<span>📋</span><span>复制</span>';
+                }, 2000);
+            } catch (err) {
+                showToast('复制失败，请手动复制');
+            }
+        }
+
+        function exportToFile() {
+            const text = outputArea.querySelector('code')?.textContent;
+            if (!text) return;
+            
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `prompt_${currentProfession}_${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('文件已导出');
+        }
+
+        function clearOutput() {
+            outputArea.innerHTML = '<span class="output-placeholder">优化后的专业提示词将在这里显示...</span>';
+            copyBtn.disabled = true;
+            exportBtn.disabled = true;
+            localStorage.removeItem('promptpro_output');
+        }
+
+        function useTemplate(preview) {
+            if (!currentProfession) {
+                showToast('请先选择职业');
+                return;
+            }
+            inputArea.value = preview;
+            handleInput();
+            inputArea.focus();
+        }
+
+        function toggleTemplates() {
+            templateGrid.classList.toggle('collapsed');
+            templateToggle.classList.toggle('collapsed');
+        }
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ====== Storage ======
+        function saveToStorage() {
+            localStorage.setItem('promptpro_input', inputArea.value);
+            if (currentProfession) {
+                localStorage.setItem('promptpro_profession', currentProfession);
+            }
+        }
+
+        function loadFromStorage() {
+            // Load profession
+            const savedProfession = localStorage.getItem('promptpro_profession');
+            if (savedProfession) {
+                selectProfession(savedProfession);
+            }
+            
+            // Load input
+            const savedInput = localStorage.getItem('promptpro_input');
+            if (savedInput) {
+                inputArea.value = savedInput;
+                handleInput();
+            }
+            
+            // Load output
+            const savedOutput = localStorage.getItem('promptpro_output');
+            if (savedOutput) {
+                outputArea.innerHTML = `<code>${escapeHtml(savedOutput)}</code>`;
+                copyBtn.disabled = false;
+                exportBtn.disabled = false;
+            }
+        }
+
+        // ====== Start ======
+        init();
+    </script>
+</body>
+</html>
